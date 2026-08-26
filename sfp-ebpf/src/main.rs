@@ -4,6 +4,7 @@
 #[cfg(not(test))]
 use core::panic::PanicInfo;
 
+#[allow(non_upper_case_globals, non_camel_case_types, non_snake_case, dead_code, unsafe_op_in_unsafe_fn, unnecessary_transmutes)]
 mod vmlinux;
 use aya_ebpf::{
     EbpfContext,
@@ -34,15 +35,15 @@ pub fn vf_read_exit(ctx: FExitContext) -> u32 {
     if let Some(start) = unsafe { START_TIME.get(&pid) } {
         let latency_ns = unsafe { bpf_ktime_get_ns() } - start;
         if let Some(mut entry) = EVENTS.reserve::<LatencyEvent>(0) {
-            let file_ptr: *const vmlinux::file = unsafe { ctx.arg(0) };
+            let file_ptr: *const vmlinux::file = ctx.arg(0);
             let mut filename = [0u8; 256];
             unsafe {
                 if let Ok(dentry_ptr) =
-                    bpf_probe_read_kernel(core::ptr::addr_of!((*file_ptr).f_path.dentry)
+                    bpf_probe_read_kernel(core::ptr::addr_of!((*file_ptr).__bindgen_anon_1.f_path.dentry)
                         as *const *mut vmlinux::dentry)
                 {
                     if let Ok(name_ptr) = bpf_probe_read_kernel(core::ptr::addr_of!(
-                        (*dentry_ptr).d_name.name
+                        (*dentry_ptr).__bindgen_anon_1.d_name.name
                     )
                         as *const *const u8)
                     {
