@@ -1,43 +1,22 @@
-.PHONY: build test clean fmt clippy start stop lima-build lima-run lima-shell
-
-LIMA_VM = ebpf-dev
-PROJECT_DIR = $(HOME)/Dev/sfp
+.PHONY: build test clean format check run
 
 build:
-	limactl start $(LIMA_VM) || true
-	limactl shell $(LIMA_VM) -- bash -c "cd $(PROJECT_DIR) && CARGO_TARGET_DIR=/tmp/sfp-target cargo build"
-	limactl stop $(LIMA_VM)
+	cargo build
 
 test:
-	limactl start $(LIMA_VM) || true
-	limactl shell $(LIMA_VM) -- bash -c "cd $(PROJECT_DIR) && CARGO_TARGET_DIR=/tmp/sfp-target cargo test"
-	limactl stop $(LIMA_VM)
+	cargo test
 
 clean:
-	limactl start $(LIMA_VM) || true
-	limactl shell $(LIMA_VM) -- bash -c "rm -rf /tmp/sfp-target"
-	limactl stop $(LIMA_VM)
+	cargo clean
 
 format:
 	cargo +nightly fmt --all
 
 check:
-	limactl start $(LIMA_VM) || true
-	limactl shell $(LIMA_VM) -- bash -c "cd $(PROJECT_DIR) && CARGO_TARGET_DIR=/tmp/sfp-target cargo clippy"
-	limactl stop $(LIMA_VM)
+	cargo clippy
 
-start:
-	limactl start $(LIMA_VM)
-	limactl shell $(LIMA_VM)
+run:
+	sudo -E env HOME=$(HOME) PATH=$(PATH) cargo run -- $(ARGS)
 
-stop:
-	limactl stop $(LIMA_VM)
-
-lima-build:
-	CARGO_TARGET_DIR=/tmp/sfp-target cargo build
-
-lima-run:
-	sudo -E env CARGO_TARGET_DIR=/tmp/sfp-target $(HOME)/.cargo/bin/cargo run -- $(ARGS)
-
-lima-shell:
-	limactl shell $(LIMA_VM)
+vmlinux:
+	aya-tool generate file path dentry qstr > sfp-ebpf/src/vmlinux.rs
